@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "897608819049",
+    "project_id": "esthy-mynotes",
+    "storage_bucket": "esthy-mynotes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897608819049:android:b28c931d3717947cd8ddf8",
+        "android_client_info": {
+          "package_name": "com.esthy.mynotes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiSl2tKMWltqeqfB9KONH04x9VvTuDCNs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
