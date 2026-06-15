@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
-
 import 'package:flutter/material.dart';
+import 'dart:developer' as devtools show log;
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -68,17 +68,17 @@ class _RegisterViewState extends State<RegisterView> {
                                 password: password,
                               );
       
-                          print(userCredential);
+                          devtools.log(userCredential.toString());
                         } on FirebaseAuthException catch (e) {
       
                           if (e.code == 'weak-password') {
-                            print('this password is weak');
+                           devtools.log('this password is weak');
       
                           } else if (e.code == 'email-already-in-use') {
-                            print('email already in use. gettout!');
+                           devtools.log('email already in use. gettout!');
       
                           } else if (e.code == 'invalid-email') {
-                            print('invalid email address!!');
+                            devtools.log('invalid email address!!');
                           }
                         }
                       },
