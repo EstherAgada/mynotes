@@ -1,8 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'dart:developer' as devtools show log;
-
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/utilities/show_error_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -63,20 +62,26 @@ class _LoginViewState extends State<LoginView> {
                   password: password,
                 );
 
-              
+                if (!context.mounted) return;
+
                 Navigator.of(
                   context,
-                ).pushNamedAndRemoveUntil(notesRoutes,
-                 (route) => false,
-                 );
+                ).pushNamedAndRemoveUntil(notesRoutes, (route) => false,
+                );
+
               } on FirebaseAuthException catch (e) {
+                if (!context.mounted) return;
 
                 if (e.code == 'invalid-credential') {
-                  devtools.log('user not found');
+                  await showErrorDialog(context, 'User not Found');
 
-                } else if (e.code == 'wrong-password') {
-                  devtools.log('wrong password!!');
+                } else {
+                  await showErrorDialog(context, 'Error: ${e.code}');
                 }
+              }catch (e){
+                await showErrorDialog(context,
+                 'e.toString()',
+                );
               }
             },
 
@@ -87,9 +92,7 @@ class _LoginViewState extends State<LoginView> {
             onPressed: () {
               Navigator.of(
                 context,
-              ).pushNamedAndRemoveUntil(registerRoutes,
-               (route) => false,
-               );
+              ).pushNamedAndRemoveUntil(registerRoutes, (route) => false);
             },
             child: const Text('Not Registered yet? Register here!'),
           ),

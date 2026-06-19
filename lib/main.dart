@@ -7,7 +7,6 @@ import 'package:mynotes/login_view.dart';
 import 'package:mynotes/register_view.dart';
 import 'package:mynotes/verify_email_view.dart';
 
-
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -20,9 +19,9 @@ void main() {
       ),
       home: const HomePage(),
       routes: {
-       loginRoutes : (context) => const LoginView(),
-       registerRoutes : (context) => const RegisterView(),
-       notesRoutes : (context) => const NotesView(),
+        loginRoutes: (context) => const LoginView(),
+        registerRoutes: (context) => const RegisterView(),
+        notesRoutes: (context) => const NotesView(),
       },
     ),
   );
@@ -76,13 +75,16 @@ class _NotesViewState extends State<NotesView> {
         title: const Text('Main UI'),
         actions: [
           PopupMenuButton<MenuAction>(
-            onSelected: (value) async{
+            onSelected: (value) async {
               switch (value) {
                 case MenuAction.logout:
                   final shouldLogout = await showLogOutDialog(context);
 
                   if (shouldLogout) {
                     await FirebaseAuth.instance.signOut();
+
+                    if (!context.mounted) return;
+
                     Navigator.of(
                       context,
                     ).pushNamedAndRemoveUntil(loginRoutes, (_) => false);
