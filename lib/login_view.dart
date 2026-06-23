@@ -80,7 +80,7 @@ class _LoginViewState extends State<LoginView> {
                 }
               }catch (e){
                 await showErrorDialog(context,
-                 'e.toString()',
+                 e.toString(),
                 );
               }
             },
