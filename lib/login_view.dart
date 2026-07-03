@@ -62,12 +62,32 @@ class _LoginViewState extends State<LoginView> {
                   password: password,
                 );
 
+                final user = FirebaseAuth.instance.currentUser;
+
+                 if (!context.mounted) return;
+
+                if (user?.emailVerified?? false) {
+                  //user's email is verified
+                  Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(
+                  notesRoutes,
+                   (route) => false,
+                );
+                }else{
+                  // user's email is NOT verified
+                  Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(
+                  verifyEmailRoutes,
+                   (route) => false,
+                );
+
+                }
+
                 if (!context.mounted) return;
 
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil(notesRoutes, (route) => false,
-                );
+                
 
               } on FirebaseAuthException catch (e) {
                 if (!context.mounted) return;
