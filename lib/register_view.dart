@@ -1,6 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/services/auth/auth_exceptions.dart';
+import 'package:mynotes/services/auth/auth_service.dart';
 import 'package:mynotes/utilities/show_error_dialog.dart';
 
 class RegisterView extends StatefulWidget {
@@ -31,99 +32,69 @@ class _RegisterViewState extends State<RegisterView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Register'),
-      ),
+      appBar: AppBar(title: const Text('Register')),
 
       body: Column(
-                  children: [
-                    TextField(
-                      controller: _email,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter your email',
-                      ),
-                    ),
-      
-                    TextField(
-                      controller: _password,
-                      obscureText: true,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter your password',
-                      ),
-                    ),
-      
-                    TextButton(
-                      onPressed: () async {
-                        final email = _email.text;
-                        final password = _password.text;
-      
-                        try {
-                          await FirebaseAuth.instance
-                              .createUserWithEmailAndPassword(
-                                email: email,
-                                password: password,
-                              );
+        children: [
+          TextField(
+            controller: _email,
+            enableSuggestions: false,
+            autocorrect: false,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(hintText: 'Enter your email'),
+          ),
 
-                               if (!context.mounted) return;
+          TextField(
+            controller: _password,
+            obscureText: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            decoration: const InputDecoration(hintText: 'Enter your password'),
+          ),
 
+          TextButton(
+            onPressed: () async {
+              final email = _email.text;
+              final password = _password.text;
 
-                               final user = FirebaseAuth.instance.currentUser;
-                              await user?.sendEmailVerification();
+              try {
+                await AuthService.firebase().createUser(
+                  email: email,
+                  password: password,
+                );
 
-                               if (!context.mounted) return;
-      
-                          Navigator.of(context).pushNamed(verifyEmailRoutes);
-                        } on FirebaseAuthException catch (e) {
+                if (!context.mounted) return;
 
-                           if (!context.mounted) return;
-      
-                          if (e.code == 'weak-password') {
-                              await showErrorDialog(context,
-                               'weak password',
-                              );               
-                          
-      
-                          } else if (e.code == 'email-already-in-use') {
-                            await showErrorDialog(context,
-                             'email already in use!',
-                             );
-      
-                          } else if (e.code == 'invalid-email') {
-                           await showErrorDialog(context, 
-                           'this email is invalid',
-                           );
+                await AuthService.firebase().sendEmailVerification();
 
-                          }else{
-                             await showErrorDialog(context,
-                              'Error: ${e.code}'
-                              );
-                          }
-                        }catch(e){
-                          if (!context.mounted) return;
+                if (!context.mounted) return;
+                // Navigate to the Verify Email screen here
 
-                           await showErrorDialog(context,
-                           e.toString(),
-                           );
-                        }
-                      },
-      
-                      child: const Text('Register'),
-                    ),
+                Navigator.of(context).pushNamed(verifyEmailRoutes);
+              } on WeakPasswordAuthException {
+                await showErrorDialog(context, 'weak password');
+              } on EmailAlreadyInUseAuthException {
+                await showErrorDialog(context, 'email already in use!');
+              } on InvalidEmailAuthException {
+                await showErrorDialog(context, 'this email is invalid');
+              } on GenericAuthException {
+                await showErrorDialog(context, 'Failed to register');
+              }
+            },
 
-                  TextButton(onPressed: () {
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      loginRoutes,
-                      (route) => false,
-                    );
-                  } ,
-                   child: const Text('Already registered? Login here!'))
-                  ],
-                ),
+            child: const Text('Register'),
+          ),
+
+          TextButton(
+            onPressed: () {
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil(loginRoutes, (route) => false);
+            },
+            child: const Text('Already registered? Login here!'),
+          ),
+        ],
+      ),
     );
   }
 }

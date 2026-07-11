@@ -1,10 +1,19 @@
 import 'package:mynotes/services/auth/auth_provider.dart';
 import 'package:mynotes/services/auth/auth_user.dart';
+import 'package:mynotes/services/auth/firebase_auth_provider.dart';
+
+// AuthService is the main class the app uses for authentication.
+// It forwards all authentication requests to the chosen provider
+// (currently FirebaseAuthProvider), making it easy to switch providers later.
 
 class AuthService implements AuthProvider {
+  // Stores the authentication provider (Firebase, etc.)
   final AuthProvider provider;
+  // Constructor: receives an authentication provider
+  AuthService(this.provider);
 
-  const AuthService({required this.provider});
+  // Creates an AuthService that uses Firebase authentication
+  factory AuthService.firebase() => AuthService(FirebaseAuthProvider());
 
   @override
   Future<AuthUser> createUser({
@@ -24,4 +33,7 @@ class AuthService implements AuthProvider {
 
   @override
   Future<void> sendEmailVerification() => provider.sendEmailVerification();
+
+  @override
+  Future<void> initialize() => provider.initialize();
 }
