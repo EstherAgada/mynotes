@@ -93,13 +93,7 @@ class _NewNoteViewState extends State<NewNoteView> {
                 ),
               );
             default:
-              return Center(
-                child: SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: const CircularProgressIndicator(),
-                ),
-              );
+              return const CircularProgressIndicator();
           }
         },
       ),

@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mynotes/services/crud/crud_exceptions.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:path_provider/path_provider.dart'
-    show MissingPlatformDirectoryException, getApplicationDocumentsDirectory;
+import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' show join;
 
 class NotesService {
@@ -13,11 +12,16 @@ class NotesService {
   List<DatabaseNote> _notes = [];
 
   static final NotesService _shared = NotesService._sharedInstance();
-  NotesService._sharedInstance();
+  NotesService._sharedInstance() {
+    _notesStreamController = StreamController<List<DatabaseNote>>.broadcast(
+      onListen: () {
+        _notesStreamController.sink.add(_notes);
+      },
+    );
+  }
   factory NotesService() => _shared;
 
-  final _notesStreamController =
-      StreamController<List<DatabaseNote>>.broadcast();
+  late final StreamController<List<DatabaseNote>> _notesStreamController;
 
   Stream<List<DatabaseNote>> get allNotes => _notesStreamController.stream;
 
@@ -48,10 +52,12 @@ class NotesService {
     //make sure note exists
     await getNote(id: note.id);
     // update the note
-    final updatesCount = await db.update(noteTable, {
-      textColumn: text,
-      isSyncedWithCloudColumn: 0,
-    });
+    final updatesCount = await db.update(
+      noteTable,
+      {textColumn: text, isSyncedWithCloudColumn: 0},
+      where: '$idColumn = ?',
+      whereArgs: [note.id],
+    );
 
     if (updatesCount == 0) {
       throw CouldNotUpdateNote();
@@ -122,7 +128,7 @@ class NotesService {
     final db = _getDatabaseOrThrow();
     // make sure owner exists in the database with correct id
     final dbUser = await getUser(email: owner.email);
-    if (dbUser != owner) {
+    if (dbUser.id != owner.id) {
       throw CouldNotFindUser();
     }
     const text = '';
@@ -260,7 +266,7 @@ class DatabaseUser {
 
   // Two users are considered the same if they have the same database ID.
   @override
-  bool operator ==(covariant DatabaseUser other) => id == other.id;
+  bool operator ==(covariant DatabaseNote other) => id == other.id;
 
   // Must match == so DatabaseUser works correctly in Sets and Maps.
   @override
@@ -300,7 +306,7 @@ class DatabaseNote {
 
   // Two notes should be considered the same if they have the same database ID.
   @override
-  bool operator ==(covariant DatabaseUser other) => id == other.id;
+  bool operator ==(covariant DatabaseNote other) => id == other.id;
 
   // Must match == so DatabaseNote works correctly in Sets and Maps.
   @override
@@ -317,10 +323,10 @@ const idColumn = 'id';
 const emailColumn = 'email';
 const userIdColumn = 'user_id';
 const textColumn = 'text';
-const isSyncedWithCloudColumn = 'is_synced_with_cloud_column';
+const isSyncedWithCloudColumn = 'is_synced_with_cloud';
 
 // SQL used to create the user table when the database is created.
-const createUserTable = ''' CREATE TABLE IF NOT EXITS "user" (
+const createUserTable = ''' CREATE TABLE IF NOT EXISTS "user" (
 	   "id"	INTEGER NOT NULL,
 	   "email"	TEXT NOT NULL UNIQUE,
 	    PRIMARY KEY("id" AUTOINCREMENT)
@@ -330,7 +336,7 @@ const createUserTable = ''' CREATE TABLE IF NOT EXITS "user" (
 const createNoteTable = '''  CREATE TABLE IF NOT EXISTS "note" (
 	"id"	INTEGER NOT NULL,
 	"user_id"	INTEGER NOT NULL,
-	"text"	TEXT,
+	"text"	TEXT NOT NULL,
 	"is_synced_with_cloud"	INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY("id" AUTOINCREMENT),
 	FOREIGN KEY("user_id") REFERENCES "user"("id")
