@@ -10,7 +10,7 @@ class NotesViewState extends State<NotesView> {
   // notes_view is taking an instance of AuthService as a parameter, which is being passed to the constructor of NotesViewState. This allows NotesViewState to access the authentication service and perform actions such as logging out the user.
   late final NotesService _notesService;
 
-  String get userEmail => AuthService.firebase().currentUser!.email!;
+  String get userEmail => AuthService.firebase().currentUser!.email;
 
   @override
   void initState() {
