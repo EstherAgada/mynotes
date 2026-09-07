@@ -72,7 +72,7 @@ class FirebaseAuthProvider implements AuthProvider {
         throw UserNotLoggedInAuthException();
       }
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'invalid-credential') {
+      if (e.code == 'invalid-credentials') {
         throw InvalidEmailAuthException();
       } else {
         throw GenericAuthException();

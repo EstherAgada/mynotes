@@ -17,7 +17,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final user = provider.currentUser;
       // 3. No user       → LoggedOut state.
       if (user == null) {
-        emit(const AuthStateLoggedOut());
+        emit(const AuthStateLoggedOut(exception: null));
         // 4. Not verified  → NeedsVerification state.
       } else if (!user.isEmailVerified) {
         emit(const AuthStateNeedsVerification());
@@ -30,7 +30,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // LOG IN
     // When AuthEventLogIn is received:
     on<AuthEventLogIn>((event, emit) async {
-      emit(const AuthStateLoading());
       final email = event.email;
       final password = event.password;
       try {
@@ -39,7 +38,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         emit(AuthStateloggedIn(user: user));
       } on Exception catch (e) {
-        emit(AuthStateLoginFailure(exception: e));
+        emit(AuthStateLoggedOut(exception: e));
       }
     });
 
@@ -51,7 +50,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         // 1. Log out the user.
         await provider.logOut();
         // 2. Emit the LoggedOut state.
-        emit(const AuthStateLoggedOut());
+        emit(const AuthStateLoggedOut(exception: null));
       } on Exception catch (e) {
         emit(AuthStateLogOutFailure(exception: e));
       }

@@ -19,12 +19,6 @@ class AuthStateloggedIn extends AuthState {
   const AuthStateloggedIn({required this.user});
 }
 
-// LoginFailure → Something went wrong, and we have the error.
-class AuthStateLoginFailure extends AuthState {
-  final Exception exception;
-  const AuthStateLoginFailure({required this.exception});
-}
-
 // NeedsVerification → The user is logged in but needs to verify their email.
 class AuthStateNeedsVerification extends AuthState {
   const AuthStateNeedsVerification();
@@ -32,7 +26,8 @@ class AuthStateNeedsVerification extends AuthState {
 
 // LoggedOut → The user is not logged in.
 class AuthStateLoggedOut extends AuthState {
-  const AuthStateLoggedOut();
+  final Exception? exception;
+  const AuthStateLoggedOut({this.exception});
 }
 
 // LogOutFailure → Something went wrong while logging out.
