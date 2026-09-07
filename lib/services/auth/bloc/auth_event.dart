@@ -12,11 +12,28 @@ class AuthEventInitialize extends AuthEvent {
   const AuthEventInitialize();
 }
 
+//EmailVerificationRequest → "Please send a verification email to the user."
+class AuthEventSendEmailVerification extends AuthEvent {
+  const AuthEventSendEmailVerification();
+}
+
 // LogIn     → "Please log this user in with this email and password."
 class AuthEventLogIn extends AuthEvent {
   final String email;
   final String password;
   const AuthEventLogIn({required this.email, required this.password});
+}
+
+//Register → "Please register this user with this email and password."
+class AuthEventRegister extends AuthEvent {
+  final String email;
+  final String password;
+  const AuthEventRegister({required this.email, required this.password});
+}
+
+//AuthEventShouldRegister → "Please switch to the registration view."
+class AuthEventShouldRegister extends AuthEvent {
+  const AuthEventShouldRegister();
 }
 
 // LogOut    → "Please log the user out."

@@ -46,12 +46,6 @@ class NotesViewState extends State<NotesView> {
 
                   if (shouldLogout) {
                     context.read<AuthBloc>().add(const AuthEventLogOut());
-
-                    if (!context.mounted) return;
-
-                    Navigator.of(
-                      context,
-                    ).pushNamedAndRemoveUntil(loginRoutes, (_) => false);
                   }
               }
             },

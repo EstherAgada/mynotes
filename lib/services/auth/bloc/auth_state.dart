@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:mynotes/services/auth/auth_user.dart';
 
@@ -8,9 +9,15 @@ abstract class AuthState {
   const AuthState();
 }
 
-// loading → We are checking what's happening.
-class AuthStateLoading extends AuthState {
-  const AuthStateLoading();
+//Uninitialized → The BLoC has not yet checked the authentication status of the user.
+class AuthStateUninitialized extends AuthState {
+  const AuthStateUninitialized();
+}
+
+// Registering → The user is in the process of registering an account.
+class AuthStateRegistering extends AuthState {
+  final Exception? exception;
+  const AuthStateRegistering({this.exception});
 }
 
 // LoggedIn     → The user is logged in, and we have their user information.
@@ -25,13 +32,11 @@ class AuthStateNeedsVerification extends AuthState {
 }
 
 // LoggedOut → The user is not logged in.
-class AuthStateLoggedOut extends AuthState {
+class AuthStateLoggedOut extends AuthState with Equatable {
   final Exception? exception;
-  const AuthStateLoggedOut({this.exception});
-}
+  final bool isLoading;
+  const AuthStateLoggedOut({required this.exception, required this.isLoading});
 
-// LogOutFailure → Something went wrong while logging out.
-class AuthStateLogOutFailure extends AuthState {
-  final Exception exception;
-  const AuthStateLogOutFailure({required this.exception});
+  @override
+  List<Object?> get props => [exception, isLoading];
 }

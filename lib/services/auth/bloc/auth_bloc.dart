@@ -7,7 +7,30 @@ import 'package:mynotes/services/auth/bloc/auth_state.dart';
 // EVENT → BLOC does the work → STATE
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(AuthProvider provider) : super(const AuthStateLoading()) {
+  AuthBloc(AuthProvider provider) : super(const AuthStateUninitialized()) {
+    //send email verification
+    on<AuthEventSendEmailVerification>((event, emit) async {
+      await provider.sendEmailVerification();
+      emit(state);
+    });
+
+    // REGISTER
+    on<AuthEventRegister>((event, emit) async {
+      final email = event.email;
+      final password = event.password;
+
+      try {
+        await provider.createUser(email: email, password: password);
+        //send email verification
+        await provider.sendEmailVerification();
+        emit(const AuthStateNeedsVerification());
+
+        //  catch any exception that might occur during the registration process
+      } on Exception catch (e) {
+        emit(AuthStateRegistering(exception: e));
+      }
+    });
+
     // INITIALIZE
     // When AuthEventInitialize is received:
     on<AuthEventInitialize>((event, emit) async {
@@ -15,9 +38,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await provider.initialize();
       // 2. Check the current user.
       final user = provider.currentUser;
-      // 3. No user       → LoggedOut state.
+      // 3. No user → LoggedOut state.
       if (user == null) {
-        emit(const AuthStateLoggedOut(exception: null));
+        emit(const AuthStateLoggedOut(exception: null, isLoading: false));
         // 4. Not verified  → NeedsVerification state.
       } else if (!user.isEmailVerified) {
         emit(const AuthStateNeedsVerification());
@@ -30,29 +53,37 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // LOG IN
     // When AuthEventLogIn is received:
     on<AuthEventLogIn>((event, emit) async {
+      emit(const AuthStateLoggedOut(exception: null, isLoading: true));
+
       final email = event.email;
       final password = event.password;
       try {
         // 1. Log in the user with the provided email and password.
         final user = await provider.logIn(email: email, password: password);
 
-        emit(AuthStateloggedIn(user: user));
+        if (!user.isEmailVerified) {
+          // 2. If the user's email is not verified, emit the NeedsVerification state.
+          emit(const AuthStateLoggedOut(exception: null, isLoading: false));
+          emit(const AuthStateNeedsVerification());
+        } else {
+          // 3. If the user's email is verified, emit the LoggedIn state.
+          emit(AuthStateloggedIn(user: user));
+        }
       } on Exception catch (e) {
-        emit(AuthStateLoggedOut(exception: e));
+        emit(AuthStateLoggedOut(exception: e, isLoading: false));
       }
     });
 
     //LOG OUT
     // When AuthEventLogOut is received:
     on<AuthEventLogOut>((event, emit) async {
-      emit(const AuthStateLoading());
       try {
         // 1. Log out the user.
         await provider.logOut();
         // 2. Emit the LoggedOut state.
-        emit(const AuthStateLoggedOut(exception: null));
+        emit(const AuthStateLoggedOut(exception: null, isLoading: false));
       } on Exception catch (e) {
-        emit(AuthStateLogOutFailure(exception: e));
+        emit(AuthStateLoggedOut(exception: e, isLoading: false));
       }
     });
   }
