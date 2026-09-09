@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynotes/constants/routes.dart';
+import 'package:mynotes/helpers/loading/loading_screen.dart';
 import 'package:mynotes/login_view.dart';
 import 'package:mynotes/register_view.dart';
 
@@ -41,7 +42,19 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.read<AuthBloc>().add(const AuthEventInitialize());
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        final loadingScreen = LoadingScreen.instance();
+
+        if (state.isLoading) {
+          loadingScreen.show(
+            context: context,
+            text: state.loadingText ?? 'Please wait a moment',
+          );
+        } else {
+          loadingScreen.hide();
+        }
+      },
       builder: (context, state) {
         if (state is AuthStateloggedIn) {
           return const NotesView();
@@ -65,5 +78,3 @@ class NotesView extends StatefulWidget {
   @override
   State<NotesView> createState() => NotesViewState();
 }
-
-//

@@ -15,6 +15,9 @@ class FirebaseAuthProvider implements AuthProvider {
     required String email,
     required String password,
   }) async {
+    Future.delayed(
+      const Duration(seconds: 3),
+    ); // Simulate a delay for demonstration purposes
     try {
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,

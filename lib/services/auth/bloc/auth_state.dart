@@ -6,36 +6,48 @@ import 'package:mynotes/services/auth/auth_user.dart';
 @immutable
 // State tells me WHAT is happening, not HOW it happens.
 abstract class AuthState {
-  const AuthState();
+  final bool isLoading;
+  final String? loadingText;
+  const AuthState({
+    required this.isLoading,
+    this.loadingText = 'Please wait a moment',
+  });
 }
 
 //Uninitialized → The BLoC has not yet checked the authentication status of the user.
 class AuthStateUninitialized extends AuthState {
-  const AuthStateUninitialized();
+  const AuthStateUninitialized({required super.isLoading});
 }
 
 // Registering → The user is in the process of registering an account.
 class AuthStateRegistering extends AuthState {
   final Exception? exception;
-  const AuthStateRegistering({this.exception});
+  const AuthStateRegistering({
+    required this.exception,
+    required super.isLoading,
+  });
 }
 
 // LoggedIn     → The user is logged in, and we have their user information.
 class AuthStateloggedIn extends AuthState {
   final AuthUser user;
-  const AuthStateloggedIn({required this.user});
+  const AuthStateloggedIn({required this.user, required super.isLoading});
 }
 
 // NeedsVerification → The user is logged in but needs to verify their email.
 class AuthStateNeedsVerification extends AuthState {
-  const AuthStateNeedsVerification();
+  const AuthStateNeedsVerification({required super.isLoading});
 }
 
 // LoggedOut → The user is not logged in.
 class AuthStateLoggedOut extends AuthState with Equatable {
   final Exception? exception;
-  final bool isLoading;
-  const AuthStateLoggedOut({required this.exception, required this.isLoading});
+
+ const AuthStateLoggedOut({
+    required this.exception,
+    required super.isLoading,
+    super.loadingText,
+  });
 
   @override
   List<Object?> get props => [exception, isLoading];
