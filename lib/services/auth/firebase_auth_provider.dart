@@ -1,5 +1,5 @@
 //these is where my authentication features are implemented
-
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:mynotes/firebase_options.dart';
 import 'package:mynotes/services/auth/auth_user.dart';
@@ -15,7 +15,7 @@ class FirebaseAuthProvider implements AuthProvider {
     required String email,
     required String password,
   }) async {
-    Future.delayed(
+    await Future.delayed(
       const Duration(seconds: 3),
     ); // Simulate a delay for demonstration purposes
     try {
@@ -63,6 +63,7 @@ class FirebaseAuthProvider implements AuthProvider {
     required String email,
     required String password,
   }) async {
+    debugPrint('🔥 LOGIN METHOD CALLED');
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
@@ -75,7 +76,16 @@ class FirebaseAuthProvider implements AuthProvider {
         throw UserNotLoggedInAuthException();
       }
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'invalid-credentials') {
+      debugPrint('🔥 FIREBASE ERROR CODE: ${e.code}');
+      debugPrint('🔥 FIREBASE ERROR MESSAGE: ${e.message}');
+
+      if (e.code == 'user-not-found') {
+        throw UserNotFoundAuthException();
+      } else if (e.code == 'invalid-password') {
+        throw InvalidPasswordAuthException();
+      } else if (e.code == 'invalid-credential') {
+        throw InvalidCredentialAuthException();
+      } else if (e.code == 'invalid-email') {
         throw InvalidEmailAuthException();
       } else {
         throw GenericAuthException();
@@ -111,6 +121,24 @@ class FirebaseAuthProvider implements AuthProvider {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: toEmail);
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'firebase_auth/invalid-email':
+          throw InvalidEmailAuthException();
+        case 'firebase_auth/invalid-user':
+          throw InvalidUserAuthException();
+        default:
+          throw GenericAuthException();
+      }
+    } catch (_) {
+      throw GenericAuthException();
+    }
   }
 
   // Send verification email

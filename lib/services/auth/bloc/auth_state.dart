@@ -28,6 +28,23 @@ class AuthStateRegistering extends AuthState {
   });
 }
 
+//Should register → The user is not logged in and wants to register an account.
+class AuthStateShouldRegister extends AuthState {
+  final Exception? exception;
+  const AuthStateShouldRegister({this.exception, required super.isLoading});
+}
+
+//
+class AuthStateForgotPassword extends AuthState {
+  final Exception? exception;
+  final bool hasSentEmail;
+  const AuthStateForgotPassword({
+    required this.exception,
+    required this.hasSentEmail,
+    required super.isLoading,
+  });
+}
+
 // LoggedIn     → The user is logged in, and we have their user information.
 class AuthStateloggedIn extends AuthState {
   final AuthUser user;
@@ -43,7 +60,7 @@ class AuthStateNeedsVerification extends AuthState {
 class AuthStateLoggedOut extends AuthState with Equatable {
   final Exception? exception;
 
- const AuthStateLoggedOut({
+  const AuthStateLoggedOut({
     required this.exception,
     required super.isLoading,
     super.loadingText,

@@ -12,6 +12,7 @@ import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:mynotes/services/auth/firebase_auth_provider.dart';
 
 import 'package:mynotes/verify_email_view.dart';
+import 'package:mynotes/views/forget_password_view.dart';
 import 'package:mynotes/views/notes/create_update_note_view.dart';
 import 'package:mynotes/views/notes/notes_view.dart';
 
@@ -62,6 +63,8 @@ class HomePage extends StatelessWidget {
           return const VerifyEmailView();
         } else if (state is AuthStateLoggedOut) {
           return const LoginView();
+        } else if (state is AuthStateForgotPassword) {
+          return const ForgetPasswordView();
         } else if (state is AuthStateRegistering) {
           return const RegisterView();
         } else {

@@ -36,6 +36,12 @@ class AuthEventShouldRegister extends AuthEvent {
   const AuthEventShouldRegister();
 }
 
+//forgotPassword → "Please send a password reset email to this user."
+class AuthEventForgotPassword extends AuthEvent {
+  final String? email;
+  const AuthEventForgotPassword({this.email});
+}
+
 // LogOut    → "Please log the user out."
 class AuthEventLogOut extends AuthEvent {
   const AuthEventLogOut();
