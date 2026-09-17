@@ -65,7 +65,7 @@ class HomePage extends StatelessWidget {
           return const LoginView();
         } else if (state is AuthStateForgotPassword) {
           return const ForgetPasswordView();
-        } else if (state is AuthStateRegistering) {
+        } else if (state is AuthStateRegister) {
           return const RegisterView();
         } else {
           return const Scaffold(body: CircularProgressIndicator());

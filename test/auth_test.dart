@@ -65,6 +65,25 @@ void main() {
       final user = provider.currentUser;
       expect(user, isNotNull);
     });
+
+    test('Should be able to send password reset email', () async {
+      await provider.initialize();
+
+      await provider.logIn(email: 'esther@example.com', password: 'password');
+
+      await provider.sendPasswordReset(toEmail: 'esther@.com');
+    });
+
+    test('Should throw if password reset email is not found', () async {
+      await provider.initialize();
+
+      await provider.logIn(email: 'esther@example.com', password: 'password');
+
+      expect(
+        provider.sendPasswordReset(toEmail: 'wrong@email.com'),
+        throwsA(const TypeMatcher<InvalidUserAuthException>()),
+      );
+    });
   });
 }
 
@@ -131,7 +150,19 @@ class MockAuthProvider implements AuthProvider {
   }
 
   @override
-  Future<void> sendPasswordReset({required String toEmail}) {
-    throw UnimplementedError();
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    if (!isInitialized) throw NotInitializedException();
+
+    final user = _user;
+
+    if (user == null) {
+      throw InvalidUserAuthException();
+    }
+
+    if (user.email != toEmail) {
+      throw InvalidUserAuthException();
+    }
+
+    await Future.delayed(const Duration(seconds: 1));
   }
 }

@@ -15,9 +15,6 @@ class FirebaseAuthProvider implements AuthProvider {
     required String email,
     required String password,
   }) async {
-    await Future.delayed(
-      const Duration(seconds: 3),
-    ); // Simulate a delay for demonstration purposes
     try {
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
@@ -95,6 +92,7 @@ class FirebaseAuthProvider implements AuthProvider {
     }
   }
 
+  // Sign out
   @override
   Future<void> logOut() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -104,8 +102,8 @@ class FirebaseAuthProvider implements AuthProvider {
       throw UserNotLoggedInAuthException();
     }
   }
-  // Sign out
 
+  // Send verification email
   @override
   Future<void> sendEmailVerification() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -129,9 +127,9 @@ class FirebaseAuthProvider implements AuthProvider {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: toEmail);
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
-        case 'firebase_auth/invalid-email':
+        case 'invalid-email':
           throw InvalidEmailAuthException();
-        case 'firebase_auth/invalid-user':
+        case 'user-not-found':
           throw InvalidUserAuthException();
         default:
           throw GenericAuthException();
@@ -140,6 +138,4 @@ class FirebaseAuthProvider implements AuthProvider {
       throw GenericAuthException();
     }
   }
-
-  // Send verification email
 }

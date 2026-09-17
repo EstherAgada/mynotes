@@ -73,13 +73,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         //  catch any exception that might occur during the registration process
       } on Exception catch (e) {
-        emit(AuthStateRegistering(exception: e, isLoading: false));
+        emit(AuthStateRegister(exception: e, isLoading: false));
       }
     });
 
     //Should register → The user is not logged in and wants to register an account.
     on<AuthEventShouldRegister>((event, emit) {
-      emit(const AuthStateShouldRegister(exception: null, isLoading: false));
+      emit(const AuthStateRegister(exception: null, isLoading: false));
     });
 
     // INITIALIZE

@@ -20,12 +20,9 @@ class AuthStateUninitialized extends AuthState {
 }
 
 // Registering → The user is in the process of registering an account.
-class AuthStateRegistering extends AuthState {
+class AuthStateRegister extends AuthState {
   final Exception? exception;
-  const AuthStateRegistering({
-    required this.exception,
-    required super.isLoading,
-  });
+  const AuthStateRegister({required this.exception, required super.isLoading});
 }
 
 //Should register → The user is not logged in and wants to register an account.
@@ -67,5 +64,5 @@ class AuthStateLoggedOut extends AuthState with Equatable {
   });
 
   @override
-  List<Object?> get props => [exception, isLoading];
+  List<Object?> get props => [exception, isLoading, loadingText];
 }
