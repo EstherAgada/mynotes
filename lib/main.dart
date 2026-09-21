@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynotes/constants/routes.dart';
 import 'package:mynotes/helpers/loading/loading_screen.dart';
+import 'package:mynotes/l10n/app_localizations.dart';
 import 'package:mynotes/login_view.dart';
 import 'package:mynotes/register_view.dart';
 
@@ -21,6 +22,8 @@ void main() {
 
   runApp(
     MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       title: 'Flutter Demo',
       theme: ThemeData(
         useMaterial3: false,
