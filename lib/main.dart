@@ -6,12 +6,10 @@ import 'package:mynotes/helpers/loading/loading_screen.dart';
 import 'package:mynotes/l10n/app_localizations.dart';
 import 'package:mynotes/login_view.dart';
 import 'package:mynotes/register_view.dart';
-
 import 'package:mynotes/services/auth/bloc/auth_bloc.dart';
 import 'package:mynotes/services/auth/bloc/auth_event.dart';
 import 'package:mynotes/services/auth/bloc/auth_state.dart';
 import 'package:mynotes/services/auth/firebase_auth_provider.dart';
-
 import 'package:mynotes/verify_email_view.dart';
 import 'package:mynotes/views/forget_password_view.dart';
 import 'package:mynotes/views/notes/create_update_note_view.dart';
